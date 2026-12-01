@@ -995,6 +995,11 @@ function Interpolate(arg, coord, position; out = nothing)
     )
 end
 
+function Base.string(op::Interpolate)
+    operand = string(only(op.original_args))
+    return "$operand($(op.coord)=$(op.position))"
+end
+
 """
     (f::AbstractOperand)(; coord=position, ...)
 
@@ -1024,6 +1029,7 @@ function enforce_conditions(op::Interpolate)
     arg = op.args[1]
     return if isa(arg, Field)
         require_coeff_space!(arg, op.last_axis)
+        require_local!(arg, op.last_axis)
     end
 end
 
@@ -3590,7 +3596,7 @@ function operate(op::SphericalTransposeComponents, out)::Nothing
         if length(out.data) > 0
             out.data .= operand.data
             radial_basis = op.radial_basis
-            ell_maps_val = ell_maps(op.input_basis, op.dist)
+            ell_maps_val = _ell_blocks(op.input_basis, op.dist)
             backward_regularity_recombination!(radial_basis, operand.tensorsig, radius_axis, out.data; ell_maps = ell_maps_val)
             out.data .= permutedims(out.data, collect(op.new_axis_order))
             forward_regularity_recombination!(radial_basis, operand.tensorsig, radius_axis, out.data; ell_maps = ell_maps_val)
@@ -5270,9 +5276,17 @@ function operate(op::SphericalEllOperator, out)::Nothing
     for idx_in in CartesianIndices(size(R_in))
         regindex_in = Tuple(idx_in)
         for regindex_out_val in regindex_out(op, regindex_in)
-            @inbounds comp_in = operand.data[regindex_in...]
-            @inbounds comp_out = out.data[regindex_out_val...]
-            for (ell, m_ind, ell_ind) in ell_maps(basis, op.dist)
+            @inbounds comp_in = isempty(regindex_in) ? operand.data : view(
+                    operand.data,
+                    regindex_in...,
+                    ntuple(_ -> Colon(), ndims(operand.data) - length(regindex_in))...
+                )
+            @inbounds comp_out = isempty(regindex_out_val) ? out.data : view(
+                    out.data,
+                    regindex_out_val...,
+                    ntuple(_ -> Colon(), ndims(out.data) - length(regindex_out_val))...
+                )
+            for (ell, m_ind, ell_ind) in _ell_blocks(basis, op.dist)
                 allowed_in = regularity_allowed(radial_basis, ell, regindex_in)
                 allowed_out = regularity_allowed(radial_basis, ell, regindex_out_val)
                 if allowed_in && allowed_out
@@ -5888,7 +5902,7 @@ function operate(op::SphericalCurl, out)::Nothing
         for regindex_out_val in regindex_out(op, regindex_in)
             @inbounds comp_in = operand.data[regindex_in...]
             @inbounds comp_out = out.data[regindex_out_val...]
-            for (ell, m_ind, ell_ind) in ell_maps(input_basis, op.dist)
+            for (ell, m_ind, ell_ind) in _ell_blocks(input_basis, op.dist)
                 allowed_in = regularity_allowed(radial_basis, ell, regindex_in)
                 allowed_out = regularity_allowed(radial_basis, ell, regindex_out_val)
                 if allowed_in && allowed_out
@@ -6097,7 +6111,8 @@ function radial_matrix(op::SphericalEllProduct, regindex_in, regindex_out_val, e
     radial_basis = _spherical_ell_get_radial_basis(op)
     regtotal_val = regtotal(regindex_in)
     if regindex_in == regindex_out_val
-        result = op.ell_func(ell + regtotal_val) * operator_matrix(radial_basis, "Id", ell, regtotal_val)
+        n = n_size(radial_basis, ell)
+        result = op.ell_func(ell + regtotal_val) * spdiagm(0 => ones(Float64, n))
     else
         error("SphericalEllProduct: regindex_in must equal regindex_out_val")
     end
@@ -6209,6 +6224,8 @@ function ell_reversed(basis, dist)
     end
     error("ell_reversed not implemented for basis type $(typeof(basis))")
 end
+
+_ell_blocks(basis, dist) = ell_maps(basis, dist)
 
 function ell_maps(basis, dist)
     if hasproperty(basis, :ell_maps)
