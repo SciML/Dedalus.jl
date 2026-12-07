@@ -72,7 +72,11 @@ end
 """
     operator_operand(op)
 
-Return the primary operand of a linear operator. By convention this is args[1].
+Return the operand a linear operator was constructed from. Structural
+operations (replace, split, reinitialize, sym_diff, expand, matrix
+construction) act on this operand. By convention this is `args[1]`; operators
+whose `args` hold an expanded computation tree rather than the operand itself
+specialize this method.
 """
 operator_operand(op::AbstractLinearOperator) = op.args[1]
 
@@ -215,13 +219,14 @@ function subproblem_matrix(op::AbstractLinearOperator, subproblem)
 end
 
 """
-    reinitialize(op::AbstractLinearOperator; kw...)
+    reinitialize(op::AbstractLinearOperator; out = nothing, kw...)
 
-Reinitialize with reinitialized operand.
+Reinitialize with reinitialized operand. `out` sets the output buffer on the
+rebuilt operator node only; all other keywords are forwarded to the operand.
 """
-function reinitialize(op::AbstractLinearOperator; kw...)
+function reinitialize(op::AbstractLinearOperator; out = nothing, kw...)
     operand = reinitialize(operator_operand(op); kw...)
-    return new_operand(op, operand; kw...)
+    return new_operand(op, operand; out = out)
 end
 
 """
@@ -1692,14 +1697,6 @@ function subproblem_matrix(op::CartesianLaplacian, subproblem)
     return expression_matrices(op.args[1], subproblem, [op.operand])[op.operand]
 end
 
-function matrix_dependence(op::CartesianLaplacian, vars...)
-    return matrix_dependence(op.args[1], vars...)
-end
-
-function matrix_coupling(op::CartesianLaplacian, vars...)
-    return matrix_coupling(op.args[1], vars...)
-end
-
 # --------------------------------------------------------------------------
 # CartesianTrace
 # --------------------------------------------------------------------------
@@ -2186,6 +2183,28 @@ end
 
 function subproblem_matrix(op::DirectProductLaplacian, subproblem)
     return expression_matrices(op.args[1], subproblem, [op.operand])[op.operand]
+end
+
+"""
+    ExpandedLinearOperator
+
+Union of linear operators whose `args` hold an expanded computation tree of
+`operand` rather than the operand itself.
+"""
+const ExpandedLinearOperator = Union{
+    CartesianGradient, CartesianDivergence, CartesianCurl, CartesianLaplacian,
+    DirectProductGradient, DirectProductDivergence, DirectProductCurl,
+    DirectProductLaplacian,
+}
+
+operator_operand(op::ExpandedLinearOperator) = op.operand
+
+function matrix_dependence(op::ExpandedLinearOperator, vars...)
+    return mapreduce(a -> matrix_dependence(a, vars...), .|, op.args)
+end
+
+function matrix_coupling(op::ExpandedLinearOperator, vars...)
+    return mapreduce(a -> matrix_coupling(a, vars...), .|, op.args)
 end
 
 """
