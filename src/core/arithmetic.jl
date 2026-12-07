@@ -117,10 +117,9 @@ end
 """
     cs_dim(cs)
 
-Return the dimension of a coordinate system. Dispatches to the `dim` field
-or property of the coordinate system object.
+Return the dimension of a coordinate system (see `get_dim`).
 """
-cs_dim(cs) = hasproperty(cs, :_dim) ? cs._dim : (hasproperty(cs, :dim) ? cs.dim : 1)
+cs_dim(cs) = get_dim(cs)
 
 # ============================================================================
 # Add — Abstract addition operator
@@ -473,23 +472,39 @@ function product_build_bases(arg0, arg1; ncc::Bool = false, ncc_vars = nothing, 
     bases = []
     arg0_bases = bases_by_coord(arg0.domain)
     arg1_bases = bases_by_coord(arg1.domain)
-    for coord in keys(arg0_bases)
-        b0 = arg0_bases[coord]
-        b1 = arg1_bases[coord]
+    for coord in union(keys(arg0_bases), keys(arg1_bases))
+        b0 = get(arg0_bases, coord, nothing)
+        b1 = get(arg1_bases, coord, nothing)
         # All constant bases yields constant basis
         if b0 === nothing && b1 === nothing
             continue
-            # Multiply all bases
         elseif ncc && has_operand(arg0, ncc_vars...)
-            push!(bases, basis_matmul(b1, b0))  # matmul order: b1 @ b0
+            push!(bases, _product_basis_matmul(b1, b0))
         elseif ncc && has_operand(arg1, ncc_vars...)
-            push!(bases, basis_matmul(b0, b1))  # matmul order: b0 @ b1
+            push!(bases, _product_basis_matmul(b0, b1))
         else
-            push!(bases, basis_mul(b0, b1))
+            push!(bases, _product_basis_mul(b0, b1))
         end
     end
-    return Tuple(bases)
+    return Tuple(_absorb_polar_azimuth!(bases))
 end
+
+# An azimuth-only basis shares its axis with a polar basis, so it widens the polar basis
+function _absorb_polar_azimuth!(bases)
+    p = findfirst(b -> b isa PolarBasis, bases)
+    p === nothing && return bases
+    polar = bases[p]
+    azimuth = get_coords(basis_coordsys(polar))[1]
+    a = findfirst(b -> b isa FourierBase && b.coord == azimuth, bases)
+    a === nothing && return bases
+    shape = (max(polar.shape[1], basis_size(bases[a])), polar.shape[2])
+    bases[p] = clone_with(polar; shape = shape)
+    return deleteat!(bases, a)
+end
+
+# Output bases of `b0 * b1` and `b0 @ b1`, where either side may be constant (`nothing`).
+_product_basis_mul(b0, b1) = b0 === nothing ? basis_rmul(b1, nothing) : basis_mul(b0, b1)
+_product_basis_matmul(b0, b1) = b0 === nothing ? basis_rmatmul(b1, nothing) : basis_matmul(b0, b1)
 
 """
     reinitialize(op::Product; kw...)
