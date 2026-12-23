@@ -168,7 +168,7 @@ function add_build_bases(args...)
             # Combine any constant bases to avoid adding nothing to nothing
         elseif any(b === nothing for b in ax_bases)
             ax_bases_nonnull = [b for b in ax_bases if b !== nothing]
-            push!(bases, reduce(basis_add, ax_bases_nonnull) + nothing)
+            push!(bases, reduce(basis_add, ax_bases_nonnull))
             # Add all bases
         else
             push!(bases, reduce(basis_add, ax_bases))
@@ -534,7 +534,7 @@ function split(op::Product, vars...)
     # Filter combos where both elements are nonzero
     filtered = [(a0, a1) for (a0, a1) in combos if (a0 != 0 && a1 != 0)]
     # Take product of each term
-    split_ops = [new_operands(op, a0, a1) for (a0, a1) in filtered]
+    split_ops = Any[new_operands(op, a0, a1) for (a0, a1) in filtered]
     # Append zero if last combo was dropped
     if drop_last
         push!(split_ops, 0)
