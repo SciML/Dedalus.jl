@@ -1506,7 +1506,6 @@ function valid_elements(
     tensor_shape = [get_dim(cs) for cs in tensorsig]
     vshape = (tensor_shape..., grid_shape_sizes...)
     valid = trues(vshape...)
-
     # Check validity basis-by-basis
     gs = layout.grid_space
     for basis in domain_bases(domain)
@@ -1529,7 +1528,7 @@ function valid_elements(
         basis_valid = valid_elements(basis, tensorsig, basis_gs, basis_elements)
         # Reshape to the full shape, with singletons on non-basis axes
         full_shape = (
-            tensor_shape...,
+            size(basis_valid)[1:length(tensor_shape)]...,
             ntuple(ax -> ax in basis_axes ? basis_lengths[ax - fa + 1] : 1, dim)...,
         )
         valid .&= reshape(basis_valid, full_shape)
