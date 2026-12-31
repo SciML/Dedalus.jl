@@ -3,6 +3,8 @@
 using Test
 using Dedalus
 
+include("../fixtures/deterministic_fields.jl")
+
 @testset "Cartesian NCC" begin
 
     @testset "eval Jacobi NCC N=$N (a0,b0)=$ab k_ncc=$k_ncc k_arg=$k_arg dealias=$dealias T=$T" for
@@ -20,8 +22,8 @@ using Dedalus
         b_arg = clone_with(b, a = a0 + k_arg, b = b0 + k_arg)
         f = Field(d, bases = b_ncc)
         g = Field(d, bases = b_arg)
-        fill_random!(f, "g")
-        fill_random!(g, "g")
+        fill_test_field!(f)
+        fill_test_field!(g, 2)
         vars = [g]
         w0 = f * g
         w1 = reinitialize(w0, ncc = true, ncc_vars = vars)
@@ -49,8 +51,8 @@ using Dedalus
         b = Fourier(c, size = N, bounds = (0, 1), dealias = dealias, dtype = T)
         f = Field(d, bases = b)
         g = Field(d, bases = b)
-        fill_random!(f, "g")
-        fill_random!(g, "g")
+        fill_test_field!(f)
+        fill_test_field!(g, 2)
         vars = [g]
         w0 = f * g
         w1 = reinitialize(w0, ncc = true, ncc_vars = vars)
@@ -80,9 +82,9 @@ using Dedalus
         s = Field(d, bases = (xb, yb))
         f = TensorField(d, ntuple(_ -> c, f_rank), bases = (xb, yb))
         g = TensorField(d, ntuple(_ -> c, g_rank), bases = (xb, yb))
-        fill_random!(s, "g")
-        fill_random!(f, "g")
-        fill_random!(g, "g")
+        fill_test_field!(s, 3)
+        fill_test_field!(f)
+        fill_test_field!(g, 2)
         vars = [g]
         w0 = f * g
         w1 = reinitialize(w0, ncc = true, ncc_vars = vars)
@@ -113,8 +115,8 @@ using Dedalus
         f = Field(d, bases = b_ncc)
         g = Field(d, bases = b_arg)
         u = Field(d, bases = b_arg)
-        fill_random!(f, "g")
-        fill_random!(g, "g")
+        fill_test_field!(f)
+        fill_test_field!(g, 2)
         problem = LBVP([u])
         add_equation!(problem, (f * u, f * g))
         solver = build_solver(problem)
@@ -132,8 +134,8 @@ using Dedalus
         f = Field(d, bases = b)
         g = Field(d, bases = b)
         u = Field(d, bases = b)
-        fill_random!(f, "g")
-        fill_random!(g, "g")
+        fill_test_field!(f)
+        fill_test_field!(g, 2)
         if T == ComplexF64
             low_pass_filter!(f, scales = 0.5)
             low_pass_filter!(g, scales = 0.5)

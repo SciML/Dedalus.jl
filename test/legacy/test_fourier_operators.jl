@@ -55,7 +55,7 @@ using Dedalus
         f = Field(d, bases = b)
         k = 4 * pi / (bounds[2] - bounds[1])
         f["g"] = @. 1 + sin(k * x + 0.1)
-        for p in [bounds[1], bounds[2], bounds[1] + (bounds[2] - bounds[1]) * rand()]
+        for p in [bounds[1], bounds[2], bounds[1] + (bounds[2] - bounds[1]) * 0.375]
             g = evaluate(Interpolate(f, c, p))
             @test isapprox(g["g"], 1 + sin(k * p + 0.1), atol = 1.0e-10)
         end

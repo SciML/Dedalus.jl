@@ -8,6 +8,8 @@ using Test
 using Dedalus
 using LinearAlgebra: norm
 
+include("fixtures/deterministic_fields.jl")
+
 @testset "Sphere Calculus" begin
 
     @testset "Colatitude mode bounds ($T)" for T in (ComplexF64, Float64)
@@ -111,7 +113,7 @@ using LinearAlgebra: norm
         try
             c, d, b, phi, theta = build_sphere(Nphi, Ntheta, dealias, T)
             f = VectorField(d, c, bases = b)
-            fill_random!(f, layout = "g")
+            fill_test_field!(f)
             low_pass_filter!(f, scales = 0.75)
             change_layout!(f, layout)
             g = evaluate(skew(f))
@@ -135,7 +137,7 @@ using LinearAlgebra: norm
         try
             c, d, b, phi, theta = build_sphere(Nphi, Ntheta, dealias, T)
             f = VectorField(d, c, bases = b)
-            fill_random!(f, layout = "g")
+            fill_test_field!(f)
             low_pass_filter!(f, scales = 0.75)
             u = VectorField(d, c, bases = b)
             problem = LBVP([u], namespace = Dict("u" => u, "f" => f, "skew" => skew))
@@ -163,7 +165,7 @@ using LinearAlgebra: norm
         try
             c, d, b, phi, theta = build_sphere(Nphi, Ntheta, dealias, T)
             f = TensorField(d, (c, c), bases = b)
-            fill_random!(f, layout = "g")
+            fill_test_field!(f)
             low_pass_filter!(f, scales = 0.75)
             change_layout!(f, layout)
             g = evaluate(tensor_transpose(f))
@@ -188,7 +190,7 @@ using LinearAlgebra: norm
         try
             c, d, b, phi, theta = build_sphere(Nphi, Ntheta, dealias, T)
             f = TensorField(d, (c, c), bases = b)
-            fill_random!(f, layout = "g")
+            fill_test_field!(f)
             low_pass_filter!(f, scales = 0.75)
             u = TensorField(d, (c, c), bases = b)
             problem = LBVP(
@@ -319,7 +321,7 @@ using LinearAlgebra: norm
             else
                 f = TensorField(d, (c, c), bases = b)
             end
-            fill_random!(f, layout = "g")
+            fill_test_field!(f)
             low_pass_filter!(f, scales = 0.75)
             g = evaluate(MulCosine(f))
             change_scales!(g, dealias)
@@ -352,7 +354,7 @@ using LinearAlgebra: norm
                 f = TensorField(d, (c, c), bases = b)
                 u = TensorField(d, (c, c), bases = b)
             end
-            fill_random!(f, layout = "g")
+            fill_test_field!(f)
             low_pass_filter!(f, scales = 0.75)
             problem = LBVP(
                 [u], namespace = Dict(
@@ -461,7 +463,7 @@ using LinearAlgebra: norm
         try
             c, d, b, phi, theta = build_sphere(Nphi, Ntheta, dealias, T)
             f = Field(d, bases = b)
-            fill_random!(f, layout = "g")
+            fill_test_field!(f)
             low_pass_filter!(f, scales = 0.75)
             # Build vector field as grad(f) + skew(grad(f))
             g_vec = evaluate(Gradient(f))
@@ -505,7 +507,7 @@ using LinearAlgebra: norm
             c, d, b, phi, theta = build_sphere(Nphi, Ntheta, dealias, T)
             f = Field(d, bases = b, dtype = T)
             g = Field(d, bases = b, dtype = T)
-            fill_random!(f, layout = "g")
+            fill_test_field!(f)
             func = (ell, r) -> ell + 3
             # Manually build expected result in coefficient space
             for (ell, m_ind, ell_ind) in Dedalus._ell_blocks(b, d)
@@ -532,7 +534,7 @@ using LinearAlgebra: norm
             c, d, b, phi, theta = build_sphere(Nphi, Ntheta, dealias, T)
             f = VectorField(d, c, bases = b, dtype = T)
             g = VectorField(d, c, bases = b, dtype = T)
-            fill_random!(f, layout = "g")
+            fill_test_field!(f)
             func = (ell, r) -> ell + 3
             # Manually build expected result in coefficient space
             dim = 2  # S2 has 2 components

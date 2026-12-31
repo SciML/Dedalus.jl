@@ -3,6 +3,8 @@
 using Test
 using Dedalus
 
+include("../fixtures/deterministic_fields.jl")
+
 @testset "Transforms" begin
 
     # ---- 1D Fourier transforms ----
@@ -68,7 +70,7 @@ using Dedalus
         b_mat = RealFourier(c, size = N, bounds = (0, 2 * pi), dealias = dealias, library = "matrix")
         u_mat = Field(dist = d, bases = (b_mat,), dtype = Float64)
         preset_scales!(u_mat, dealias)
-        u_mat["c"] = randn(N)
+        u_mat["c"] = [test_sample(Float64, i) for i in 1:N]
         # Library
         for library in ["fftpack", "scipy", "fftw", "fftw_hc"]
             b_lib = RealFourier(c, size = N, bounds = (0, 2 * pi), dealias = dealias, library = library)
@@ -87,7 +89,7 @@ using Dedalus
         b_mat = RealFourier(c, size = N, bounds = (0, 2 * pi), dealias = dealias, library = "matrix")
         u_mat = Field(dist = d, bases = (b_mat,), dtype = Float64)
         preset_scales!(u_mat, dealias)
-        u_mat["g"] = randn(Int(ceil(dealias * N)))
+        u_mat["g"] = [test_sample(Float64, i) for i in 1:ceil(Int, dealias * N)]
         for library in ["fftpack", "scipy", "fftw", "fftw_hc"]
             b_lib = RealFourier(c, size = N, bounds = (0, 2 * pi), dealias = dealias, library = library)
             u_lib = Field(dist = d, bases = (b_lib,), dtype = Float64)
@@ -107,7 +109,7 @@ using Dedalus
         b_mat = Ultraspherical(c, size = N, alpha0 = 0, alpha = alpha, bounds = (-1, 1), dealias = dealias, library = "matrix")
         u_mat = Field(dist = d, bases = (b_mat,), dtype = T)
         preset_scales!(u_mat, dealias)
-        u_mat["c"] = randn(N)
+        u_mat["c"] = [test_sample(T, i) for i in 1:N]
         for library in ["scipy_dct", "fftw_dct"]
             b_lib = Ultraspherical(c, size = N, alpha0 = 0, alpha = alpha, bounds = (-1, 1), dealias = dealias, library = library)
             u_lib = Field(dist = d, bases = (b_lib,), dtype = T)
@@ -127,7 +129,7 @@ using Dedalus
         b_mat = Ultraspherical(c, size = N, alpha0 = 0, alpha = alpha, bounds = (-1, 1), dealias = dealias, library = "matrix")
         u_mat = Field(dist = d, bases = (b_mat,), dtype = T)
         preset_scales!(u_mat, dealias)
-        u_mat["g"] = randn(Int(ceil(dealias * N)))
+        u_mat["g"] = [test_sample(T, i) for i in 1:ceil(Int, dealias * N)]
         for library in ["scipy_dct", "fftw_dct"]
             b_lib = Ultraspherical(c, size = N, alpha0 = 0, alpha = alpha, bounds = (-1, 1), dealias = dealias, library = library)
             u_lib = Field(dist = d, bases = (b_lib,), dtype = T)

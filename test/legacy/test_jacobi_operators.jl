@@ -3,6 +3,8 @@
 using Test
 using Dedalus
 
+include("../fixtures/deterministic_fields.jl")
+
 @testset "Jacobi Operators" begin
 
     N_range = [8, 9]
@@ -44,7 +46,7 @@ using Dedalus
         basis = Jacobi(c, size = N, a0 = a, b0 = b, a = a + k, b = b + k, bounds = (0, 1), dealias = dealias)
         x = local_grid(d, basis, scale = 1)
         f = Field(d, bases = basis)
-        fill_random!(f, layout = "g")
+        fill_test_field!(f)
         low_pass_filter!(f, scales = 0.5)
         change_layout!(f, layout)
         g = evaluate(Convert(f, derivative_basis(basis, dk)))
@@ -64,7 +66,7 @@ using Dedalus
         basis = Jacobi(c, size = N, a0 = a, b0 = b, a = a + k, b = b + k, bounds = (0, 1), dealias = dealias)
         x = local_grid(d, basis, scale = 1)
         f = Field(d, bases = derivative_basis(basis, dk))
-        fill_random!(f, layout = "g")
+        fill_test_field!(f)
         low_pass_filter!(f, scales = 0.5)
         g = Field(d, bases = basis)
         problem = LBVP([g], namespace = Dict("g" => g, "f" => f))
@@ -104,7 +106,7 @@ using Dedalus
         x = local_grid(d, basis, scale = 1)
         f = Field(d, bases = basis)
         f["g"] = @. x^5
-        for p in [0.0, 1.0, rand()]
+        for p in [0.0, 1.0, 0.375]
             fp = evaluate(Interpolate(f, c, p))
             @test isapprox(fp["g"], p^5, atol = 1.0e-10)
         end

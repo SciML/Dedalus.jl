@@ -3,6 +3,8 @@
 using Test
 using Dedalus
 
+include("../fixtures/deterministic_fields.jl")
+
 @testset "Cartesian Operators" begin
 
     N_range = [16]
@@ -101,7 +103,7 @@ using Dedalus
             layout in ["c", "g"]
         c, d, b, r = basis_fn(N, dealias, T)
         f = VectorField(d, c, bases = b)
-        fill_random!(f, layout = "g")
+        fill_test_field!(f)
         change_layout!(f, layout)
         g = evaluate(skew(f))
         @test isapprox(g[layout][1, :], -f[layout][2, :], atol = 1.0e-12)
@@ -115,7 +117,7 @@ using Dedalus
             T in dtype_range
         c, d, b, r = basis_fn(N, dealias, T)
         f = VectorField(d, c, bases = b)
-        fill_random!(f, layout = "g")
+        fill_test_field!(f)
         u = VectorField(d, c, bases = b)
         problem = LBVP([u], namespace = Dict("u" => u, "f" => f, "skew" => skew))
         add_equation!(problem, "skew(u) = skew(f)")
@@ -137,7 +139,7 @@ using Dedalus
             layout in ["c", "g"]
         c, d, b, r = basis_fn(N, dealias, T)
         f = TensorField(d, (c, c), bases = b)
-        fill_random!(f, layout = "g")
+        fill_test_field!(f)
         change_layout!(f, layout)
         g = evaluate(trace(f))
         # Trace is sum of diagonal elements
@@ -157,7 +159,7 @@ using Dedalus
             layout in ["c", "g"]
         c, d, b, r = basis_fn(N, dealias, T)
         f = TensorField(d, (c, c, c), bases = b)
-        fill_random!(f, layout = "g")
+        fill_test_field!(f)
         change_layout!(f, layout)
         g = evaluate(trace(f))
         dim = length(r)
@@ -178,7 +180,7 @@ using Dedalus
             T in dtype_range
         c, d, b, r = basis_fn(N, dealias, T)
         f = Field(d, bases = b)
-        fill_random!(f, layout = "g")
+        fill_test_field!(f)
         u = Field(d, bases = b)
         I_tensor = TensorField(d, (c, c))
         dim = length(r)
@@ -210,7 +212,7 @@ using Dedalus
             layout in ["c", "g"]
         c, d, b, r = basis_fn(N, dealias, T)
         f = TensorField(d, (c, c), bases = b)
-        fill_random!(f, layout = "g")
+        fill_test_field!(f)
         change_layout!(f, layout)
         g = evaluate(tensor_transpose(f))
         dim = length(r)
@@ -230,7 +232,7 @@ using Dedalus
             T in dtype_range
         c, d, b, r = basis_fn(N, dealias, T)
         f = TensorField(d, (c, c), bases = b)
-        fill_random!(f, layout = "g")
+        fill_test_field!(f)
         u = TensorField(d, (c, c), bases = b)
         problem = LBVP(
             [u], namespace = Dict(

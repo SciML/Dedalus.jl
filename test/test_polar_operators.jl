@@ -5,6 +5,8 @@ radial/azimuthal component."""
 using Test
 using Dedalus
 
+include("fixtures/deterministic_fields.jl")
+
 @testset "Polar Operators" begin
 
     Nphi_range = [8]
@@ -127,7 +129,7 @@ using Dedalus
         try
             c, d, b, phi, r, x, y = basis_fn(Nphi, Nr, k, dealias, T)
             f = VectorField(d, c, bases = b)
-            fill_random!(f, layout = "g")
+            fill_test_field!(f)
             low_pass_filter!(f, scales = 0.75)
             change_layout!(f, layout)
             g = evaluate(skew(f))
@@ -148,7 +150,7 @@ using Dedalus
         try
             c, d, b, phi, r, x, y = basis_fn(Nphi, Nr, k, dealias, T)
             f = VectorField(d, c, bases = b)
-            fill_random!(f, layout = "g")
+            fill_test_field!(f)
             low_pass_filter!(f, scales = 0.75)
             u = VectorField(d, c, bases = b)
             problem = LBVP([u], namespace = Dict("u" => u, "f" => f, "skew" => skew))
@@ -204,7 +206,7 @@ using Dedalus
             c, d, b, phi, r, x, y = basis_fn(Nphi, Nr, k, dealias, T)
             f = Field(d, bases = (b,), dtype = T)
             g = Field(d, bases = (b,), dtype = T)
-            fill_random!(g, "g")
+            fill_test_field!(g, 2)
             low_pass_filter!(g, scales = 0.5)
             # Build identity tensor on radial basis
             rb = Dedalus.radial_basis(b)
@@ -234,7 +236,7 @@ using Dedalus
         try
             c, d, b, phi, r, x, y = basis_fn(Nphi, Nr, k, dealias, T)
             f = TensorField(d, (c, c), bases = b)
-            fill_random!(f, layout = "g")
+            fill_test_field!(f)
             low_pass_filter!(f, scales = 0.75)
             change_layout!(f, layout)
             g = evaluate(transpose_components(f))
@@ -257,7 +259,7 @@ using Dedalus
         try
             c, d, b, phi, r, x, y = basis_fn(Nphi, Nr, k, dealias, T)
             f = TensorField(d, (c, c), bases = b)
-            fill_random!(f, layout = "g")
+            fill_test_field!(f)
             low_pass_filter!(f, scales = 0.75)
             u = TensorField(d, (c, c), bases = b)
             problem = LBVP(
