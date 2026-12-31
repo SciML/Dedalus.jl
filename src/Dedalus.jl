@@ -23,6 +23,7 @@ using SparseArrays: SparseArrays, AbstractSparseMatrix, SparseMatrixCSC,
 using FFTW: FFTW, plan_bfft!, plan_fft!, plan_irfft, plan_rfft
 using HDF5: HDF5, attrs, create_dataset, create_group, h5open, write_dataset
 using OrderedCollections: OrderedDict
+using PrecompileTools: @setup_workload, @compile_workload
 using SpecialFunctions: SpecialFunctions, beta as _beta, logbeta as _logbeta,
     loggamma
 using UUIDs: uuid4
@@ -171,5 +172,7 @@ if get(ENV, "OMP_NUM_THREADS", "") != "1"
     @warn "Threading has not been disabled. This may degrade Dedalus performance.\n" *
         "We strongly suggest setting OMP_NUM_THREADS=1."
 end
+
+include("precompile.jl")
 
 end # module Dedalus
