@@ -11,7 +11,7 @@
             f["g"] = 1
             problem = LBVP([u])
             add_equation!(problem, (u, f))
-            solve!(build_solver(problem))
+            solve!(build_solver(problem; matsolver = SuperluColamdFactorizedTranspose))
             u["g"]
 
             real_basis = RealFourier(x, 8, (0.0, 2 * pi))
@@ -28,7 +28,7 @@
             f["g"] = sin.(grid)
             problem = IVP([u])
             add_equation!(problem, (time_derivative(u) + u, f))
-            solver = build_solver(problem, "RK111")
+            solver = build_solver(problem, "RK111"; matsolver = SuperluColamdFactorizedTranspose)
             for _ in 1:2
                 step!(solver, 1.0e-5)
             end

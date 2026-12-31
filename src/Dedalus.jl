@@ -23,7 +23,7 @@ using SparseArrays: SparseArrays, AbstractSparseMatrix, SparseMatrixCSC,
 using FFTW: FFTW, plan_bfft!, plan_fft!, plan_irfft, plan_rfft
 using HDF5: HDF5, attrs, create_dataset, create_group, h5open, write_dataset
 using OrderedCollections: OrderedDict
-using PrecompileTools: @setup_workload, @compile_workload
+using PrecompileTools: PrecompileTools, @setup_workload, @compile_workload
 using SpecialFunctions: SpecialFunctions, beta as _beta, logbeta as _logbeta,
     loggamma
 using UUIDs: uuid4
@@ -174,5 +174,12 @@ if get(ENV, "OMP_NUM_THREADS", "") != "1"
 end
 
 include("precompile.jl")
+
+function __init__()
+    runtime_config = _load_config()
+    empty!(config)
+    merge!(config, runtime_config)
+    return nothing
+end
 
 end # module Dedalus
