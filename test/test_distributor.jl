@@ -44,6 +44,7 @@ using Dedalus
         c = CartesianCoordinates("x")
         d = Distributor(c, Float64)
         b = RealFourier(c.coords[1], 8, (0, 2pi))
+        @test Dedalus.basis_coord(b) == c.coords[1]
         x = local_grids(d, b; scales = 1)[1]
 
         f = Dedalus.Field(d; name = "f", bases = (b,))
