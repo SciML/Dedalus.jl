@@ -5,6 +5,8 @@ on DirectProduct(z, polar) coordinate systems."""
 using Test
 using Dedalus
 
+include("fixtures/deterministic_fields.jl")
+
 @testset "Cylinder Calculus, Operators, and NCC" begin
 
     # ================================================================
@@ -303,7 +305,7 @@ using Dedalus
             try
                 c, d, b, z, phi, r, x, y = basis_fn(Nz, Nphi, Nr, alpha, k, dealias, T)
                 f = TensorField(d, (c, c), bases = b)
-                fill_random!(f, layout = "g")
+                fill_test_field!(f)
                 g = evaluate(trace_op(f))
                 # Trace is sum of diagonal elements (3D: z, phi, r)
                 expected = f["g"][1, 1, :, :, :] .+ f["g"][2, 2, :, :, :] .+ f["g"][3, 3, :, :, :]
@@ -326,7 +328,7 @@ using Dedalus
             try
                 c, d, b, z, phi, r, x, y = basis_fn(Nz, Nphi, Nr, alpha, k, dealias, T)
                 f = Field(d, bases = b)
-                fill_random!(f, layout = "g")
+                fill_test_field!(f)
                 u = Field(d, bases = b)
                 # Build identity tensor
                 I_tensor = TensorField(d, (c, c))
@@ -361,7 +363,7 @@ using Dedalus
             try
                 c, d, b, z, phi, r, x, y = basis_fn(Nz, Nphi, Nr, alpha, k, dealias, T)
                 f = TensorField(d, (c, c), bases = b)
-                fill_random!(f, layout = "g")
+                fill_test_field!(f)
                 g = evaluate(transpose_components(f))
                 # Transposed: g[i,j,...] = f[j,i,...]
                 for i in 1:3, j in 1:3
@@ -385,7 +387,7 @@ using Dedalus
             try
                 c, d, b, z, phi, r, x, y = basis_fn(Nz, Nphi, Nr, alpha, k, dealias, T)
                 f = TensorField(d, (c, c), bases = b)
-                fill_random!(f, layout = "g")
+                fill_test_field!(f)
                 u = TensorField(d, (c, c), bases = b)
                 problem = LBVP(
                     [u], namespace = Dict(
@@ -490,8 +492,8 @@ using Dedalus
                 c, d, b, z, phi, r, x, y = basis_fn(Nz, Nphi, Nr, alpha, k, dealias, T)
                 f = Field(d, bases = b)
                 g = Field(d, bases = b)
-                fill_random!(f, layout = "g")
-                fill_random!(g, layout = "g")
+                fill_test_field!(f)
+                fill_test_field!(g, 2)
                 vars = [g]
                 w0 = f * g
                 w1 = reinitialize(w0, ncc = true, ncc_vars = vars)
@@ -523,14 +525,14 @@ using Dedalus
                 c, d, b, z, phi, r, x, y = basis_fn(Nz, Nphi, Nr, alpha, k, dealias, T)
                 f = Field(d, bases = b)
                 g = VectorField(d, c, bases = b)
-                fill_random!(f, layout = "g")
-                fill_random!(g, layout = "g")
+                fill_test_field!(f)
+                fill_test_field!(g, 2)
                 vars = [g]
                 w0 = f * g
                 w1 = reinitialize(w0, ncc = true, ncc_vars = vars)
                 # Need a scalar placeholder for the equation
                 s = Field(d, bases = b)
-                fill_random!(s, layout = "g")
+                fill_test_field!(s, 3)
                 problem = LBVP(vars)
                 add_equation!(problem, (s * g, 0))
                 solver = build_solver(problem)
@@ -559,14 +561,14 @@ using Dedalus
                 c, d, b, z, phi, r, x, y = basis_fn(Nz, Nphi, Nr, alpha, k, dealias, T)
                 f = VectorField(d, c, bases = b)
                 g = Field(d, bases = b)
-                fill_random!(f, layout = "g")
-                fill_random!(g, layout = "g")
+                fill_test_field!(f)
+                fill_test_field!(g, 2)
                 vars = [g]
                 w0 = f * g
                 w1 = reinitialize(w0, ncc = true, ncc_vars = vars)
                 # Need a scalar placeholder for the equation
                 s = Field(d, bases = b)
-                fill_random!(s, layout = "g")
+                fill_test_field!(s, 3)
                 problem = LBVP(vars)
                 add_equation!(problem, (s * g, 0))
                 solver = build_solver(problem)
@@ -595,14 +597,14 @@ using Dedalus
                 c, d, b, z, phi, r, x, y = basis_fn(Nz, Nphi, Nr, alpha, k, dealias, T)
                 f = VectorField(d, c, bases = b)
                 g = VectorField(d, c, bases = b)
-                fill_random!(f, layout = "g")
-                fill_random!(g, layout = "g")
+                fill_test_field!(f)
+                fill_test_field!(g, 2)
                 vars = [g]
                 w0 = f * g  # dot product for vectors
                 w1 = reinitialize(w0, ncc = true, ncc_vars = vars)
                 # Need a scalar placeholder for the equation
                 s = Field(d, bases = b)
-                fill_random!(s, layout = "g")
+                fill_test_field!(s, 3)
                 problem = LBVP(vars)
                 add_equation!(problem, (s * g, 0))
                 solver = build_solver(problem)
@@ -631,14 +633,14 @@ using Dedalus
                 c, d, b, z, phi, r, x, y = basis_fn(Nz, Nphi, Nr, alpha, k, dealias, T)
                 f = TensorField(d, (c, c), bases = b)
                 g = VectorField(d, c, bases = b)
-                fill_random!(f, layout = "g")
-                fill_random!(g, layout = "g")
+                fill_test_field!(f)
+                fill_test_field!(g, 2)
                 vars = [g]
                 w0 = f * g  # tensor dot vector -> vector
                 w1 = reinitialize(w0, ncc = true, ncc_vars = vars)
                 # Need a scalar placeholder for the equation
                 s = Field(d, bases = b)
-                fill_random!(s, layout = "g")
+                fill_test_field!(s, 3)
                 problem = LBVP(vars)
                 add_equation!(problem, (s * g, 0))
                 solver = build_solver(problem)
@@ -667,13 +669,13 @@ using Dedalus
                 c, d, b, z, phi, r, x, y = basis_fn(Nz, Nphi, Nr, alpha, k, dealias, T)
                 f = Field(d, bases = b)
                 g = TensorField(d, (c, c), bases = b)
-                fill_random!(f, layout = "g")
-                fill_random!(g, layout = "g")
+                fill_test_field!(f)
+                fill_test_field!(g, 2)
                 vars = [g]
                 w0 = f * g
                 w1 = reinitialize(w0, ncc = true, ncc_vars = vars)
                 s = Field(d, bases = b)
-                fill_random!(s, layout = "g")
+                fill_test_field!(s, 3)
                 problem = LBVP(vars)
                 add_equation!(problem, (s * g, 0))
                 solver = build_solver(problem)
@@ -702,13 +704,13 @@ using Dedalus
                 c, d, b, z, phi, r, x, y = basis_fn(Nz, Nphi, Nr, alpha, k, dealias, T)
                 f = VectorField(d, c, bases = b)
                 g = VectorField(d, c, bases = b)
-                fill_random!(f, layout = "g")
-                fill_random!(g, layout = "g")
+                fill_test_field!(f)
+                fill_test_field!(g, 2)
                 vars = [g]
                 w0 = f * g  # outer product for vector * vector
                 w1 = reinitialize(w0, ncc = true, ncc_vars = vars)
                 s = Field(d, bases = b)
-                fill_random!(s, layout = "g")
+                fill_test_field!(s, 3)
                 problem = LBVP(vars)
                 add_equation!(problem, (s * g, 0))
                 solver = build_solver(problem)
@@ -737,13 +739,13 @@ using Dedalus
                 c, d, b, z, phi, r, x, y = basis_fn(Nz, Nphi, Nr, alpha, k, dealias, T)
                 f = VectorField(d, c, bases = b)
                 g = TensorField(d, (c, c), bases = b)
-                fill_random!(f, layout = "g")
-                fill_random!(g, layout = "g")
+                fill_test_field!(f)
+                fill_test_field!(g, 2)
                 vars = [g]
                 w0 = DotProduct(f, g)  # vector dot tensor -> vector
                 w1 = reinitialize(w0, ncc = true, ncc_vars = vars)
                 s = Field(d, bases = b)
-                fill_random!(s, layout = "g")
+                fill_test_field!(s, 3)
                 problem = LBVP(vars)
                 add_equation!(problem, (s * g, 0))
                 solver = build_solver(problem)
@@ -772,13 +774,13 @@ using Dedalus
                 c, d, b, z, phi, r, x, y = basis_fn(Nz, Nphi, Nr, alpha, k, dealias, T)
                 f = TensorField(d, (c, c), bases = b)
                 g = Field(d, bases = b)
-                fill_random!(f, layout = "g")
-                fill_random!(g, layout = "g")
+                fill_test_field!(f)
+                fill_test_field!(g, 2)
                 vars = [g]
                 w0 = f * g
                 w1 = reinitialize(w0, ncc = true, ncc_vars = vars)
                 s = Field(d, bases = b)
-                fill_random!(s, layout = "g")
+                fill_test_field!(s, 3)
                 problem = LBVP(vars)
                 add_equation!(problem, (s * g, 0))
                 solver = build_solver(problem)
@@ -807,13 +809,13 @@ using Dedalus
                 c, d, b, z, phi, r, x, y = basis_fn(Nz, Nphi, Nr, alpha, k, dealias, T)
                 f = TensorField(d, (c, c), bases = b)
                 g = TensorField(d, (c, c), bases = b)
-                fill_random!(f, layout = "g")
-                fill_random!(g, layout = "g")
+                fill_test_field!(f)
+                fill_test_field!(g, 2)
                 vars = [g]
                 w0 = DotProduct(f, g)  # tensor dot tensor -> tensor
                 w1 = reinitialize(w0, ncc = true, ncc_vars = vars)
                 s = Field(d, bases = b)
-                fill_random!(s, layout = "g")
+                fill_test_field!(s, 3)
                 problem = LBVP(vars)
                 add_equation!(problem, (s * g, 0))
                 solver = build_solver(problem)

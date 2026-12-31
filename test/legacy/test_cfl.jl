@@ -3,6 +3,8 @@
 using Test
 using Dedalus
 
+include("../fixtures/deterministic_fields.jl")
+
 @testset "CFL" begin
 
     @testset "full CFL Fourier-Chebyshev Nx=$Nx Nz=$Nz dealias=$dealias T=$T safety=$safety z_vel=$z_velocity_mag" for
@@ -28,7 +30,7 @@ using Dedalus
         cfl = CFL(solver, initial_dt = 1, safety = safety, cadence = 1)
         add_velocity!(cfl, u)
         # Test
-        fill_random!(u, layout = "g")
+        fill_test_field!(u)
         for i in 1:2
             step!(solver, 1)
         end
@@ -52,7 +54,7 @@ using Dedalus
         b = Fourier(c.coords[1], size = N, bounds = (0, L), dealias = dealias, dtype = T)
         x = local_grid(d, b, scale = 1)
         u = VectorField(d, c, bases = b)
-        fill_random!(u, layout = "g")
+        fill_test_field!(u)
         cfl = AdvectiveCFL(u, c)
         cfl_freq = evaluate(cfl)["g"]
         target_freq = abs.(u["g"]) ./ cfl_spacing(cfl)[1]
@@ -69,7 +71,7 @@ using Dedalus
         b = Chebyshev(c.coords[1], size = N, bounds = (0, L), dealias = dealias)
         x = local_grid(d, b, scale = 1)
         u = VectorField(d, c, bases = b)
-        fill_random!(u, layout = "g")
+        fill_test_field!(u)
         cfl = AdvectiveCFL(u, c)
         cfl_freq = evaluate(cfl)["g"]
         target_freq = abs.(u["g"]) ./ cfl_spacing(cfl)[1]
@@ -88,7 +90,7 @@ using Dedalus
         zb = Chebyshev(c.coords[2], size = Nz, bounds = (0, 1), dealias = dealias)
         x, z = local_grids(d, xb, zb)
         u = VectorField(d, c, bases = (xb, zb))
-        fill_random!(u, layout = "g")
+        fill_test_field!(u)
         cfl = AdvectiveCFL(u, c)
         cfl_freq = evaluate(cfl)["g"]
         spacing = cfl_spacing(cfl)

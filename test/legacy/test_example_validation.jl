@@ -54,7 +54,6 @@ const REFDIR = joinpath(@__DIR__, "reference_values")
         Ny = ref["parameters"]["Ny"]
         Lx = ref["parameters"]["Lx"]
         Ly = ref["parameters"]["Ly"]
-        seed = ref["parameters"]["seed"]
 
         coords = CartesianCoordinates("x", "y")
         dist = Distributor(coords; dtype = Float64)
@@ -69,7 +68,7 @@ const REFDIR = joinpath(@__DIR__, "reference_values")
         f = Field(dist; bases = (xbasis, ybasis))
         g = Field(dist; bases = (xbasis,))
         h = Field(dist; bases = (xbasis,))
-        fill_random!(f, "g"; seed = seed)
+        f["g"] = @. sin(4 * pi * x / Lx) * (1 + y / Ly) + 0.5 * cos(6 * pi * x / Lx)
         low_pass_filter!(f; shape = (Nx ÷ 4, Ny ÷ 4))
         g["g"] = sin.(8 .* x) .* 0.025
         h["g"] .= 0

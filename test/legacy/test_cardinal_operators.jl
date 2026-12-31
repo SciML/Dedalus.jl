@@ -3,6 +3,8 @@
 using Test
 using Dedalus
 
+include("../fixtures/deterministic_fields.jl")
+
 @testset "Cardinal Operators" begin
 
     N_range = [5, 10]
@@ -32,7 +34,7 @@ using Dedalus
         b = CardinalBasis(c, size = N)
         n = local_grid(dist, b, scale = 1)
         f = Field(dist, bases = b)
-        fill_random!(f, "g")
+        fill_test_field!(f)
         g = evaluate(Interpolate(f, c, index))
         # Convert Python index to Julia indexing
         jl_index = index >= 0 ? index + 1 : N + index + 1
@@ -47,7 +49,7 @@ using Dedalus
         b = CardinalBasis(c, size = N)
         n = local_grid(dist, b, scale = 1)
         f = Field(dist, bases = b)
-        fill_random!(f, "g")
+        fill_test_field!(f)
         g = evaluate(Integrate(f, c))
         @test isapprox(g["g"], sum(f["g"]), atol = 1.0e-12)
     end
@@ -73,7 +75,7 @@ using Dedalus
         b = CardinalBasis(c, size = N)
         n = local_grid(dist, b, scale = 1)
         f = Field(dist, bases = b)
-        fill_random!(f, "g")
+        fill_test_field!(f)
         g = evaluate(Average(f, c))
         @test isapprox(g["g"], sum(f["g"]) / N, atol = 1.0e-12)
     end
