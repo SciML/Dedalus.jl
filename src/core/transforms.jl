@@ -1563,7 +1563,7 @@ function forward_reduced!(
         if abs(m) <= 2 * Nmax
             grm = @view gdata[:, mg_slice, :, :]
             crm = @view cdata[:, mc_slice, n_slice, :]
-            apply_matrix(m_matrices[m], grm, 2; out = crm)
+            apply_matrix(m_matrices[m], grm, 3; out = crm)
         end
     end
     return nothing
@@ -1587,7 +1587,7 @@ function backward_reduced!(
         else
             grm = @view gdata[:, mg_slice, :, :]
             crm = @view cdata[:, mc_slice, n_slice, :]
-            apply_matrix(m_matrices[m], crm, 2; out = grm)
+            apply_matrix(m_matrices[m], crm, 3; out = grm)
         end
     end
     return nothing

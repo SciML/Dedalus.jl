@@ -749,22 +749,22 @@ end
 # ============================================================================
 
 """
-    _dealias_buffer_size(f::Field) -> Int
+    _dealias_buffer_size(f) -> Int
 
 Compute and cache the buffer size needed for dealias-scale data.
 """
-function _dealias_buffer_size(f::Field)
+function _dealias_buffer_size(f::AbstractCurrent)
     return get!(f._cache, :dealias_buffer_size) do
         buffer_size(f.dist, f.domain, domain_dealias(f.domain), f.dtype)
     end
 end
 
 """
-    _dealias_buffer(f::Field) -> Vector{Float64}
+    _dealias_buffer(f) -> Vector{Float64}
 
 Build and cache a buffer large enough for dealias-scale data.
 """
-function _dealias_buffer(f::Field)
+function _dealias_buffer(f::AbstractCurrent)
     return get!(f._cache, :dealias_buffer) do
         bs = _dealias_buffer_size(f)
         ncomp = prod(get_dim(vs) for vs in f.tensorsig; init = 1)
@@ -1107,7 +1107,7 @@ function fill_random!(
     if is_complex_operand(f)
         shape = (shape..., 2)
     end
-    global_data = ChunkedRandomArray(shape, seed, chunk_size, distribution)
+    global_data = ChunkedRandomArray(shape; seed = seed, chunk_size = chunk_size, distribution = distribution)
     # Extract local data
     component_slices = ntuple(_ -> Colon(), length(f.tensorsig))
     spatial_slices = slices(_get_layout(f), f.domain, f.scales)
@@ -1116,7 +1116,8 @@ function fill_random!(
     if is_real_operand(f)
         f.data .= local_data
     else
-        f.data .= complex.(local_data[.., 1], local_data[.., 2])
+        nd = ndims(local_data)
+        f.data .= complex.(selectdim(local_data, nd, 1), selectdim(local_data, nd, 2))
     end
     return nothing
 end
